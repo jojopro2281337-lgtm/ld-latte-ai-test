@@ -1,0 +1,1223 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Meeting Scheduler | Fashion e-commerce</title>
+  <link rel="icon" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="14" fill="%23273f3c"/%3E%3Cpath d="M18 20h28v24H18z" fill="%23fffdfa"/%3E%3Cpath d="M18 26h28" stroke="%23a64f3c" stroke-width="4"/%3E%3Ccircle cx="26" cy="34" r="3" fill="%23a64f3c"/%3E%3Ccircle cx="38" cy="34" r="3" fill="%23a64f3c"/%3E%3Cpath d="M24 14v8M40 14v8" stroke="%23fffdfa" stroke-width="4" stroke-linecap="round"/%3E%3C/svg%3E'>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f2ee;
+      --panel: #fffdfa;
+      --panel-2: #f9f4ef;
+      --text: #251f1c;
+      --muted: #746a63;
+      --line: #e2d8cf;
+      --accent: #a64f3c;
+      --accent-2: #273f3c;
+      --good: #2e7d5b;
+      --warn: #a45f12;
+      --bad: #b63b3b;
+      --shadow: 0 18px 50px rgba(42, 31, 25, .1);
+      --radius: 8px;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #171311;
+      --panel: #211b18;
+      --panel-2: #2a221f;
+      --text: #f8f1eb;
+      --muted: #c0b0a5;
+      --line: #44372f;
+      --accent: #e08b73;
+      --accent-2: #8fc6ba;
+      --good: #70c79c;
+      --warn: #e2ac61;
+      --bad: #f07d7d;
+      --shadow: 0 18px 50px rgba(0, 0, 0, .28);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(circle at top left, rgba(166, 79, 60, .14), transparent 34rem),
+        linear-gradient(180deg, var(--bg), var(--panel-2));
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      line-height: 1.45;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 48px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .hero-main, .explain, .form-panel, .meetings-panel, .worklog, .metric {
+      background: color-mix(in srgb, var(--panel) 94%, transparent);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-main {
+      padding: 26px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -90px;
+      width: 220px;
+      height: 220px;
+      border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+      transform: rotate(15deg);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      margin: 0 0 12px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(30px, 4vw, 52px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 760px;
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 22px;
+    }
+
+    .btn {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 7px;
+      padding: 10px 14px;
+      background: var(--accent-2);
+      color: white;
+      font-weight: 750;
+    }
+
+    .btn.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .btn.danger {
+      background: color-mix(in srgb, var(--bad) 18%, var(--panel));
+      color: var(--bad);
+      border: 1px solid color-mix(in srgb, var(--bad) 38%, var(--line));
+    }
+
+    .btn:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 34%, transparent);
+      outline-offset: 2px;
+    }
+
+    .side-card {
+      padding: 22px;
+      background: var(--accent-2);
+      color: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .side-card p {
+      margin: 0;
+      color: rgba(255, 255, 255, .78);
+    }
+
+    .team-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 22px;
+    }
+
+    .team-chip, .badge, .status-pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .team-chip {
+      background: rgba(255, 255, 255, .12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, .2);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .metric {
+      padding: 16px;
+      box-shadow: none;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      text-transform: uppercase;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 24px;
+      line-height: 1.1;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 390px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .form-panel, .meetings-panel, .explain, .worklog {
+      padding: 18px;
+    }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 9px 11px;
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    .time-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .people {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .person-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .person-check input {
+      width: auto;
+      min-height: auto;
+      margin-top: 2px;
+      accent-color: var(--accent);
+    }
+
+    .status-pill {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--muted);
+    }
+
+    .status-pill.free {
+      border-color: color-mix(in srgb, var(--good) 45%, var(--line));
+      background: color-mix(in srgb, var(--good) 12%, var(--panel));
+      color: var(--good);
+    }
+
+    .status-pill.conflict {
+      border-color: color-mix(in srgb, var(--bad) 45%, var(--line));
+      background: color-mix(in srgb, var(--bad) 12%, var(--panel));
+      color: var(--bad);
+    }
+
+    .explain {
+      margin-top: 14px;
+      box-shadow: none;
+    }
+
+    .explain.good {
+      border-color: color-mix(in srgb, var(--good) 46%, var(--line));
+    }
+
+    .explain.bad {
+      border-color: color-mix(in srgb, var(--bad) 46%, var(--line));
+      background: color-mix(in srgb, var(--bad) 8%, var(--panel));
+    }
+
+    .explain h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+
+    .explain ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      color: var(--muted);
+    }
+
+    .tabs, .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-weight: 750;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .meetings-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .meetings-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .employee-summary {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel-2);
+    }
+
+    .employee-summary h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .employee-summary p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .summary-item {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--panel);
+    }
+
+    .summary-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      text-transform: uppercase;
+    }
+
+    .summary-item strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 16px;
+    }
+
+    .meeting-card {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+
+    .meeting-card.conflict-highlight {
+      border-color: var(--bad);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 15%, transparent);
+    }
+
+    .meeting-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .meeting-time {
+      color: var(--accent);
+      font-weight: 850;
+    }
+
+    .meeting-title {
+      margin: 2px 0 0;
+      font-size: 16px;
+      font-weight: 850;
+    }
+
+    .meeting-meta {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .badge {
+      background: color-mix(in srgb, var(--accent) 13%, var(--panel));
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .link-btn {
+      min-height: 32px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 750;
+    }
+
+    .empty {
+      padding: 26px;
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      color: var(--muted);
+      text-align: center;
+      background: var(--panel-2);
+    }
+
+    .worklog {
+      margin-top: 18px;
+    }
+
+    .worklog ol {
+      display: grid;
+      gap: 9px;
+      margin: 12px 0 0;
+      padding-left: 22px;
+      color: var(--muted);
+    }
+
+    .toast-region {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 10;
+      display: grid;
+      gap: 8px;
+      width: min(360px, calc(100% - 32px));
+    }
+
+    .toast {
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--accent);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .toast.bad { border-left-color: var(--bad); }
+    .toast.good { border-left-color: var(--good); }
+
+    .footer {
+      margin-top: 22px;
+      padding: 18px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 750;
+      text-align: center;
+    }
+
+    @media (max-width: 920px) {
+      .hero, .grid, .metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .app {
+        width: min(100% - 20px, 1180px);
+        padding-top: 10px;
+      }
+
+      .hero-main, .side-card, .form-panel, .meetings-panel, .explain, .worklog {
+        padding: 14px;
+      }
+
+      .people, .time-row {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .meeting-top {
+        display: grid;
+      }
+
+      .btn, .tab, .link-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-main">
+        <p class="eyebrow">AI Meeting Scheduler · fashion e-commerce</p>
+        <h1 id="page-title">Календарь встреч для команды WB/Ozon без конфликтов по участникам.</h1>
+        <p class="lead">Рабочий single-file прототип: удалённая команда может планировать встречи, видеть день/неделю, редактировать расписание и понимать, почему слот свободен или занят.</p>
+        <div class="toolbar">
+          <button class="btn" id="themeToggle" type="button" aria-label="Переключить светлую или тёмную тему">Тёмная тема</button>
+          <button class="btn secondary" id="resetDemo" type="button">Сбросить демо-данные</button>
+        </div>
+      </div>
+      <aside class="side-card" aria-label="Команда проекта">
+        <div>
+          <p>Команда</p>
+          <h2>Женская одежда на маркетплейсах</h2>
+        </div>
+        <div class="team-strip" id="teamStrip"></div>
+      </aside>
+    </section>
+
+    <section class="metrics" aria-label="Сводка расписания">
+      <div class="metric"><span id="todayDateLabel">Сегодня</span><strong id="todayCount">0</strong></div>
+      <div class="metric"><span>На неделю</span><strong id="weekCount">0</strong></div>
+      <div class="metric"><span>Следующий слот</span><strong id="nextSlot">-</strong></div>
+      <div class="metric"><span>Заняты сегодня</span><strong id="busyToday">0</strong></div>
+      <div class="metric"><span>LocalStorage</span><strong id="storageStatus">-</strong></div>
+    </section>
+
+    <section class="grid">
+      <div>
+        <form class="form-panel" id="meetingForm">
+          <div class="panel-title">
+            <h2 id="formTitle">Новая встреча</h2>
+            <span class="status-pill" id="slotStatus" aria-live="polite">Заполните форму</span>
+          </div>
+          <div class="form-grid">
+            <label>Тема встречи
+              <input id="topic" type="text" placeholder="Например: запуск новой капсулы" autocomplete="off">
+            </label>
+            <label>Дата
+              <input id="date" type="date">
+            </label>
+            <div class="time-row">
+              <label>Начало
+                <input id="start" type="time" step="900">
+              </label>
+              <label>Окончание
+                <input id="end" type="time" step="900">
+              </label>
+            </div>
+            <label>Участники
+              <div class="people" id="peopleList"></div>
+            </label>
+            <button class="btn" id="submitBtn" type="submit">Создать встречу</button>
+            <button class="btn secondary" id="cancelEdit" type="button" hidden>Отменить редактирование</button>
+          </div>
+        </form>
+
+        <section class="explain" id="explainBox" aria-live="polite">
+          <h3>Почему встречу можно / нельзя создать</h3>
+          <div id="explainText">Выберите дату, время и участников, чтобы увидеть проверку.</div>
+        </section>
+      </div>
+
+      <section class="meetings-panel">
+        <div class="meetings-head">
+          <div class="tabs" role="tablist" aria-label="Период просмотра">
+            <button class="tab active" type="button" data-tab="today">Сегодня</button>
+            <button class="tab" type="button" data-tab="week">Неделя</button>
+            <button class="tab" type="button" data-tab="all">Все встречи</button>
+          </div>
+          <div class="filters">
+            <label>Поиск по теме
+              <input id="topicSearch" type="search" placeholder="Например: WB или закупки" autocomplete="off" aria-label="Поиск по теме встречи">
+            </label>
+            <button class="link-btn" id="clearSearch" type="button">Очистить поиск</button>
+            <label>Фильтр по сотруднику
+              <select id="personFilter" aria-label="Фильтр по сотруднику"></select>
+            </label>
+          </div>
+        </div>
+        <section class="employee-summary" id="employeeSummary" aria-live="polite"></section>
+        <div class="meetings-list" id="meetingsList" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <section class="worklog" aria-labelledby="worklog-title">
+      <h2 id="worklog-title">AI Worklog / Как использовался AI</h2>
+      <ol>
+        <li>Сначала задача была разложена на реальные пользовательские сценарии: создать, проверить конфликт, посмотреть день/неделю, исправить ошибку, восстановить данные после перезагрузки.</li>
+        <li>Single-file prototype выбран осознанно: для тестового он открывается двойным кликом, не требует сборки и показывает логику продукта без инфраструктурного шума.</li>
+        <li>Проверка конфликтов спроектирована вокруг правила пересечения интервалов и общего участника, чтобы не блокировать встречи разных людей в одно и то же время.</li>
+        <li>AI помог быстро собрать варианты UI-состояний: dashboard, toast, empty state, explainability-блок и карточки встреч для fashion e-commerce команды.</li>
+        <li>Вручную были зафиксированы продуктовые решения: минимум 2 участника, понятный конфликт с именем человека и названием встречи, редактирование без ложного конфликта с самой собой.</li>
+        <li>Отдельно проверялись ошибки, которые часто ломают такие прототипы: localStorage, фильтр после удаления, reset демо-данных, мобильная ширина и пустые списки.</li>
+        <li>В production я бы добавил роли, историю изменений, серверную валидацию, интеграцию с Google Calendar/Bitrix24 и AI-подсказки свободного времени по всем участникам.</li>
+      </ol>
+    </section>
+
+    <section class="worklog" aria-labelledby="limitations-title">
+      <h2 id="limitations-title">Ограничения прототипа</h2>
+      <ol>
+        <li>Нет авторизации и ролей: любой пользователь браузера видит и меняет демо-расписание.</li>
+        <li>Данные хранятся локально в браузере через localStorage и не синхронизируются между устройствами.</li>
+        <li>Для production нужны серверная база данных, роли доступа, журнал изменений и серверная проверка конфликтов.</li>
+      </ol>
+    </section>
+
+    <footer class="footer">AI Meeting Scheduler · Test Assignment · Single-file prototype</footer>
+  </main>
+
+  <div class="toast-region" id="toasts" aria-live="polite" aria-label="Уведомления"></div>
+
+  <script>
+    const STORAGE_KEY = "ldLatteMeetingScheduler.v3";
+    const THEME_KEY = "ldLatteMeetingScheduler.theme";
+    const TODAY = dateKey(new Date());
+
+    const employees = [
+      { name: "Анна", role: "Руководитель проекта", area: "Management" },
+      { name: "Мария", role: "Дизайнер", area: "Design" },
+      { name: "Елена", role: "WB-менеджер", area: "Wildberries" },
+      { name: "Ольга", role: "Ozon-менеджер", area: "Ozon" },
+      { name: "Ирина", role: "Закупки", area: "Buying" },
+      { name: "Виктория", role: "Контент", area: "Content" },
+      { name: "Ксения", role: "Маркетинг", area: "Marketing" },
+      { name: "Тимофей", role: "AI-специалист", area: "AI" }
+    ];
+
+    const demoMeetings = createDemoMeetings();
+
+    let meetings = loadMeetings();
+    let activeTab = "today";
+    let editingId = null;
+    let highlightedMeetingId = null;
+    let pendingDeleteId = null;
+    let pendingReset = false;
+
+    const els = {
+      form: document.querySelector("#meetingForm"),
+      topic: document.querySelector("#topic"),
+      date: document.querySelector("#date"),
+      start: document.querySelector("#start"),
+      end: document.querySelector("#end"),
+      peopleList: document.querySelector("#peopleList"),
+      teamStrip: document.querySelector("#teamStrip"),
+      explainBox: document.querySelector("#explainBox"),
+      explainText: document.querySelector("#explainText"),
+      slotStatus: document.querySelector("#slotStatus"),
+      formTitle: document.querySelector("#formTitle"),
+      submitBtn: document.querySelector("#submitBtn"),
+      cancelEdit: document.querySelector("#cancelEdit"),
+      meetingsList: document.querySelector("#meetingsList"),
+      employeeSummary: document.querySelector("#employeeSummary"),
+      topicSearch: document.querySelector("#topicSearch"),
+      clearSearch: document.querySelector("#clearSearch"),
+      personFilter: document.querySelector("#personFilter"),
+      todayCount: document.querySelector("#todayCount"),
+      weekCount: document.querySelector("#weekCount"),
+      nextSlot: document.querySelector("#nextSlot"),
+      busyToday: document.querySelector("#busyToday"),
+      storageStatus: document.querySelector("#storageStatus"),
+      todayDateLabel: document.querySelector("#todayDateLabel"),
+      themeToggle: document.querySelector("#themeToggle"),
+      resetDemo: document.querySelector("#resetDemo"),
+      toasts: document.querySelector("#toasts")
+    };
+
+    init();
+
+    function init() {
+      renderPeople();
+      renderTeamStrip();
+      setupFilters();
+      restoreTheme();
+      els.date.value = TODAY;
+      els.start.value = "09:00";
+      els.end.value = "09:30";
+      bindEvents();
+      render();
+      updateExplainability();
+    }
+
+    function bindEvents() {
+      els.form.addEventListener("submit", handleSubmit);
+      ["input", "change"].forEach(eventName => {
+        els.form.addEventListener(eventName, updateExplainability);
+      });
+      document.querySelectorAll(".tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          activeTab = tab.dataset.tab;
+          document.querySelectorAll(".tab").forEach(item => item.classList.toggle("active", item === tab));
+          renderMeetings();
+        });
+      });
+      els.personFilter.addEventListener("change", render);
+      els.topicSearch.addEventListener("input", renderMeetings);
+      els.topicSearch.addEventListener("search", renderMeetings);
+      els.clearSearch.addEventListener("click", () => {
+        els.topicSearch.value = "";
+        renderMeetings();
+        els.topicSearch.focus();
+      });
+      els.cancelEdit.addEventListener("click", resetForm);
+      els.resetDemo.addEventListener("click", () => {
+        if (!pendingReset) {
+          pendingReset = true;
+          els.resetDemo.textContent = "Подтвердить сброс";
+          toast("Сброс не выполнен. Нажмите кнопку ещё раз, чтобы восстановить демо-данные.", "bad");
+          window.setTimeout(() => {
+            pendingReset = false;
+            els.resetDemo.textContent = "Сбросить демо-данные";
+          }, 6000);
+          return;
+        }
+        pendingReset = false;
+        els.resetDemo.textContent = "Сбросить демо-данные";
+        meetings = cloneDemo();
+        saveMeetings();
+        resetForm();
+        render();
+        toast("Демо-данные восстановлены", "good");
+      });
+      els.themeToggle.addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        setTheme(next);
+      });
+    }
+
+    function renderPeople() {
+      els.peopleList.innerHTML = employees.map(person => `
+        <label class="person-check">
+          <input type="checkbox" name="participants" value="${escapeHtml(person.name)}">
+          <span>${escapeHtml(person.name)}<br><small>${escapeHtml(person.role)}</small></span>
+        </label>
+      `).join("");
+    }
+
+    function renderTeamStrip() {
+      els.teamStrip.innerHTML = employees.map(person => `<span class="team-chip">${escapeHtml(person.name)}</span>`).join("");
+    }
+
+    function setupFilters() {
+      els.personFilter.innerHTML = `<option value="">Все сотрудники</option>` + employees
+        .map(person => `<option value="${escapeHtml(person.name)}">${escapeHtml(person.name)} · ${escapeHtml(person.role)}</option>`)
+        .join("");
+    }
+
+    function render() {
+      renderDashboard();
+      renderEmployeeSummary();
+      renderMeetings();
+      updateStorageStatus();
+    }
+
+    function renderDashboard() {
+      const weekDates = getWeekDates(TODAY);
+      const todayMeetings = meetings.filter(item => item.date === TODAY);
+      const weekMeetings = meetings.filter(item => weekDates.includes(item.date));
+      const busy = new Set(todayMeetings.flatMap(item => item.participants));
+      els.todayDateLabel.textContent = `Сегодня · ${formatDate(TODAY)}`;
+      els.todayCount.textContent = todayMeetings.length;
+      els.weekCount.textContent = weekMeetings.length;
+      els.busyToday.textContent = busy.size;
+      els.nextSlot.textContent = els.personFilter.value ? findNextSlot(TODAY, els.personFilter.value) : "—";
+    }
+
+    function renderEmployeeSummary() {
+      const selected = els.personFilter.value;
+      if (!selected) {
+        els.employeeSummary.innerHTML = `<p>Выберите сотрудника, чтобы увидеть персональную загрузку.</p>`;
+        return;
+      }
+      const person = employees.find(item => item.name === selected);
+      const weekDates = getWeekDates(TODAY);
+      const todayMeetings = meetings.filter(item => item.date === TODAY && item.participants.includes(selected));
+      const weekMeetings = meetings.filter(item => weekDates.includes(item.date) && item.participants.includes(selected));
+      const nearest = getNearestMeeting(selected);
+      els.employeeSummary.innerHTML = `
+        <h3>${escapeHtml(person.name)} · ${escapeHtml(person.role)}</h3>
+        <div class="summary-grid">
+          <div class="summary-item"><span>Сегодня</span><strong>${todayMeetings.length}</strong></div>
+          <div class="summary-item"><span>Неделя</span><strong>${weekMeetings.length}</strong></div>
+          <div class="summary-item"><span>Ближайшая</span><strong>${nearest ? `${formatDate(nearest.date)} ${nearest.start}` : "нет"}</strong></div>
+        </div>
+      `;
+    }
+
+    function renderMeetings() {
+      const list = getVisibleMeetings();
+      if (!list.length) {
+        els.meetingsList.innerHTML = `<div class="empty">В этом представлении встреч нет. Можно выбрать другой период, сотрудника или создать новую встречу.</div>`;
+        return;
+      }
+      els.meetingsList.innerHTML = list.map(meeting => `
+        <article class="meeting-card ${meeting.id === highlightedMeetingId ? "conflict-highlight" : ""}">
+          <div class="meeting-top">
+            <div>
+              <div class="meeting-time">${formatDate(meeting.date)} · ${meeting.start}-${meeting.end}</div>
+              <div class="meeting-title">${escapeHtml(meeting.topic)}</div>
+            </div>
+            <span class="badge">${escapeHtml(getMeetingArea(meeting))}</span>
+          </div>
+          <div class="meeting-meta">${meeting.participants.map(escapeHtml).join(", ")}</div>
+          <div class="card-actions">
+            <button class="link-btn" type="button" onclick="editMeeting('${meeting.id}')">Редактировать</button>
+            <button class="link-btn" type="button" onclick="deleteMeeting('${meeting.id}')">Удалить</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function getVisibleMeetings() {
+      const selected = els.personFilter.value;
+      const query = els.topicSearch.value.trim().toLowerCase();
+      const weekDates = getWeekDates(TODAY);
+      return meetings
+        .filter(meeting => {
+          const periodOk = activeTab === "all" || (activeTab === "today" && meeting.date === TODAY) || (activeTab === "week" && weekDates.includes(meeting.date));
+          const personOk = !selected || meeting.participants.includes(selected);
+          const topicOk = !query || meeting.topic.toLowerCase().includes(query);
+          return periodOk && personOk && topicOk;
+        })
+        .sort(compareMeetings);
+    }
+
+    function handleSubmit(event) {
+      event.preventDefault();
+      const draft = getDraft();
+      const validation = validateDraft(draft, editingId);
+      updateExplainability(validation);
+      if (!validation.ok) {
+        highlightedMeetingId = validation.conflicts[0]?.meeting.id || null;
+        renderMeetings();
+        toast(validation.message, "bad");
+        return;
+      }
+      if (editingId) {
+        meetings = meetings.map(item => item.id === editingId ? { ...draft, id: editingId } : item);
+        toast("Встреча обновлена", "good");
+      } else {
+        meetings.push({ ...draft, id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) });
+        toast("Встреча создана", "good");
+      }
+      highlightedMeetingId = null;
+      saveMeetings();
+      resetForm();
+      render();
+    }
+
+    function getDraft() {
+      return {
+        topic: els.topic.value.trim(),
+        date: els.date.value,
+        start: els.start.value,
+        end: els.end.value,
+        participants: Array.from(document.querySelectorAll("input[name='participants']:checked")).map(input => input.value)
+      };
+    }
+
+    function validateDraft(draft, ignoreId) {
+      const errors = [];
+      if (!draft.topic) errors.push("добавьте тему встречи");
+      if (!draft.date) errors.push("выберите дату");
+      if (!draft.start || !draft.end) errors.push("укажите время начала и окончания");
+      if (draft.start && draft.end && toMinutes(draft.start) >= toMinutes(draft.end)) errors.push("время начала должно быть раньше окончания");
+      if (draft.participants.length < 2) errors.push("выберите минимум двух участников");
+
+      const conflicts = errors.length ? [] : findConflicts(draft, ignoreId);
+      if (errors.length) {
+        return { ok: false, errors, conflicts, message: `Нельзя создать встречу: ${errors[0]}.` };
+      }
+      if (conflicts.length) {
+        const people = [...new Set(conflicts.flatMap(item => item.people))].join(", ");
+        return { ok: false, errors, conflicts, message: `Конфликт: ${people} уже занят(ы) в это время.` };
+      }
+      return { ok: true, errors, conflicts, message: "Слот свободен: встречу можно создать." };
+    }
+
+    function findConflicts(draft, ignoreId) {
+      return meetings
+        .filter(meeting => meeting.id !== ignoreId && meeting.date === draft.date)
+        .map(meeting => {
+          const overlapsTime = toMinutes(draft.start) < toMinutes(meeting.end) && toMinutes(draft.end) > toMinutes(meeting.start);
+          const commonPeople = meeting.participants.filter(person => draft.participants.includes(person));
+          return overlapsTime && commonPeople.length ? { meeting, people: commonPeople } : null;
+        })
+        .filter(Boolean);
+    }
+
+    function updateExplainability(existingValidation) {
+      const draft = getDraft();
+      const validation = existingValidation && typeof existingValidation.ok === "boolean"
+        ? existingValidation
+        : validateDraft(draft, editingId);
+      els.explainBox.classList.toggle("good", validation.ok);
+      els.explainBox.classList.toggle("bad", !validation.ok && validation.conflicts.length > 0);
+      els.slotStatus.className = "status-pill";
+      if (validation.ok) {
+        els.slotStatus.classList.add("free");
+        els.slotStatus.textContent = "Слот свободен";
+      } else if (validation.conflicts.length) {
+        els.slotStatus.classList.add("conflict");
+        els.slotStatus.textContent = "Конфликт";
+      } else {
+        els.slotStatus.textContent = "Нужно заполнить";
+      }
+
+      const participantLine = draft.participants.length ? draft.participants.join(", ") : "участники пока не выбраны";
+      const timeLine = draft.date && draft.start && draft.end ? `${formatDate(draft.date)} ${draft.start}-${draft.end}` : "дата или время не заполнены";
+      const conflictItems = validation.conflicts.map(item => {
+        const people = item.people.join(", ");
+        return `<li>${escapeHtml(people)} занят(ы): “${escapeHtml(item.meeting.topic)}” (${item.meeting.start}-${item.meeting.end}).</li>`;
+      }).join("");
+      const advice = validation.ok
+        ? "Пересечений по выбранным участникам нет. Можно сохранять встречу."
+        : validation.conflicts.length
+          ? "Измените время, дату или уберите занятого участника."
+          : validation.errors.join("; ") || "Заполните форму.";
+
+      els.explainText.innerHTML = `
+        <div><strong>Выбраны:</strong> ${escapeHtml(participantLine)}</div>
+        <div><strong>Проверяемый слот:</strong> ${escapeHtml(timeLine)}</div>
+        <ul>
+          ${conflictItems || `<li>${escapeHtml(advice)}</li>`}
+        </ul>
+      `;
+    }
+
+    window.editMeeting = function(id) {
+      const meeting = meetings.find(item => item.id === id);
+      if (!meeting) return;
+      editingId = id;
+      highlightedMeetingId = null;
+      els.formTitle.textContent = "Редактирование встречи";
+      els.submitBtn.textContent = "Сохранить изменения";
+      els.cancelEdit.hidden = false;
+      els.topic.value = meeting.topic;
+      els.date.value = meeting.date;
+      els.start.value = meeting.start;
+      els.end.value = meeting.end;
+      document.querySelectorAll("input[name='participants']").forEach(input => {
+        input.checked = meeting.participants.includes(input.value);
+      });
+      updateExplainability();
+      els.form.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    window.deleteMeeting = function(id) {
+      const meeting = meetings.find(item => item.id === id);
+      if (!meeting) return;
+      if (pendingDeleteId !== id) {
+        pendingDeleteId = id;
+        highlightedMeetingId = id;
+        renderMeetings();
+        toast(`Нажмите “Удалить” у встречи “${meeting.topic}” ещё раз, чтобы подтвердить удаление.`, "bad");
+        window.setTimeout(() => {
+          if (pendingDeleteId === id) {
+            pendingDeleteId = null;
+            highlightedMeetingId = null;
+            renderMeetings();
+          }
+        }, 6000);
+        return;
+      }
+      pendingDeleteId = null;
+      meetings = meetings.filter(item => item.id !== id);
+      if (editingId === id) resetForm();
+      saveMeetings();
+      render();
+      toast("Встреча удалена", "good");
+    };
+
+    function resetForm() {
+      editingId = null;
+      highlightedMeetingId = null;
+      pendingDeleteId = null;
+      els.form.reset();
+      els.date.value = TODAY;
+      els.start.value = "09:00";
+      els.end.value = "09:30";
+      els.formTitle.textContent = "Новая встреча";
+      els.submitBtn.textContent = "Создать встречу";
+      els.cancelEdit.hidden = true;
+      updateExplainability();
+      renderMeetings();
+    }
+
+    function loadMeetings() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return cloneDemo();
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : cloneDemo();
+      } catch (error) {
+        return cloneDemo();
+      }
+    }
+
+    function saveMeetings() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(meetings));
+      updateStorageStatus();
+    }
+
+    function updateStorageStatus() {
+      try {
+        localStorage.setItem("__ld_test", "1");
+        localStorage.removeItem("__ld_test");
+        els.storageStatus.textContent = localStorage.getItem(STORAGE_KEY) ? "active" : "demo";
+      } catch (error) {
+        els.storageStatus.textContent = "off";
+      }
+    }
+
+    function restoreTheme() {
+      setTheme(localStorage.getItem(THEME_KEY) || "light");
+    }
+
+    function setTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      localStorage.setItem(THEME_KEY, theme);
+      els.themeToggle.textContent = theme === "dark" ? "Светлая тема" : "Тёмная тема";
+    }
+
+    function toast(message, type) {
+      const item = document.createElement("div");
+      item.className = `toast ${type || ""}`;
+      item.textContent = message;
+      els.toasts.appendChild(item);
+      window.setTimeout(() => item.remove(), 3200);
+    }
+
+    function findNextSlot(date, personName) {
+      const step = 30;
+      const duration = 30;
+      for (let mins = 9 * 60; mins <= 18 * 60 - duration; mins += step) {
+        const draft = {
+          topic: "slot-check",
+          date,
+          start: fromMinutes(mins),
+          end: fromMinutes(mins + duration),
+          participants: [personName]
+        };
+        if (!findConflicts(draft, null).length) return `${draft.start}-${draft.end}`;
+      }
+      return "нет";
+    }
+
+    function getNearestMeeting(personName) {
+      const now = new Date();
+      const upcoming = meetings
+        .filter(item => item.participants.includes(personName))
+        .sort(compareMeetings)
+        .find(item => new Date(`${item.date}T${item.end}:00`) >= now);
+      return upcoming || meetings.filter(item => item.participants.includes(personName)).sort(compareMeetings)[0] || null;
+    }
+
+    function getWeekDates(dateString) {
+      const base = new Date(`${dateString}T00:00:00`);
+      const day = base.getDay() || 7;
+      const monday = new Date(base);
+      monday.setDate(base.getDate() - day + 1);
+      return Array.from({ length: 7 }, (_, index) => {
+        const next = new Date(monday);
+        next.setDate(monday.getDate() + index);
+        return dateKey(next);
+      });
+    }
+
+    function getMeetingArea(meeting) {
+      if (meeting.topic.toLowerCase().includes("wb")) return "Wildberries";
+      if (meeting.topic.toLowerCase().includes("ozon")) return "Ozon";
+      if (meeting.participants.includes("Тимофей")) return "AI";
+      if (meeting.participants.includes("Мария")) return "Design";
+      if (meeting.participants.includes("Ирина")) return "Buying";
+      return "Team";
+    }
+
+    function compareMeetings(a, b) {
+      return `${a.date} ${a.start}`.localeCompare(`${b.date} ${b.start}`);
+    }
+
+    function formatDate(dateString) {
+      return new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "short", weekday: "short" }).format(new Date(`${dateString}T00:00:00`));
+    }
+
+    function toMinutes(time) {
+      const [hours, minutes] = time.split(":").map(Number);
+      return hours * 60 + minutes;
+    }
+
+    function fromMinutes(minutes) {
+      const h = String(Math.floor(minutes / 60)).padStart(2, "0");
+      const m = String(minutes % 60).padStart(2, "0");
+      return `${h}:${m}`;
+    }
+
+    function addDays(date, days) {
+      const next = new Date(date);
+      next.setDate(next.getDate() + days);
+      return next;
+    }
+
+    function dateKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function createDemoMeetings() {
+      const today = new Date();
+      return [
+        { id: "m1", date: dateKey(today), start: "10:00", end: "10:45", participants: ["Анна", "Елена", "Ксения"], topic: "Анализ продаж WB за неделю" },
+        { id: "m2", date: dateKey(today), start: "11:30", end: "12:00", participants: ["Мария", "Ирина"], topic: "Обсуждение новых моделей платьев" },
+        { id: "m3", date: dateKey(today), start: "14:00", end: "15:00", participants: ["Анна", "Тимофей", "Виктория"], topic: "AI-автоматизация описаний карточек" },
+        { id: "m4", date: dateKey(addDays(today, 1)), start: "12:00", end: "12:45", participants: ["Ольга", "Ксения"], topic: "Реклама Ozon и корректировка ставок" },
+        { id: "m5", date: dateKey(addDays(today, 2)), start: "16:00", end: "16:30", participants: ["Анна", "Ирина", "Мария"], topic: "Планирование закупок на август" }
+      ];
+    }
+
+    function cloneDemo() {
+      return demoMeetings.map(item => ({ ...item, participants: [...item.participants] }));
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+  </script>
+</body>
+</html>
